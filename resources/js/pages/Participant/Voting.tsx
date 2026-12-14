@@ -12,7 +12,8 @@ interface AssistantItem {
     id: number;
     name: string;
     identity_number: string;
-    avatar: string;
+    photo_url: string | null;
+    avatar: string | null;
 }
 
 interface Props {
@@ -38,6 +39,7 @@ export default function ParticipantVoting({ period, categories, assistants, my_v
     const [activeCategoryId, setActiveCategoryId] = useState<number>(categories[0]?.id || 0);
     const [votes, setVotes] = useState<Record<number, number>>(my_votes || {});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [failedPhotoIds, setFailedPhotoIds] = useState<Record<number, boolean>>({});
 
     // Modal state
     const [confirmModal, setConfirmModal] = useState<{
@@ -335,8 +337,26 @@ export default function ParticipantVoting({ period, categories, assistants, my_v
                                             )}
 
                                             <div className="p-6 flex flex-col items-center text-center mt-2">
-                                                <div className="w-24 h-24 rounded-full border-[3px] border-black overflow-hidden bg-background mb-4 neo-shadow group-hover:scale-105 transition-transform">
-                                                    <img src={ast.avatar} alt={ast.name} className="w-full h-full object-cover" />
+                                                <div className="w-32 h-40 rounded-2xl border-[3px] border-black dark:border-white overflow-hidden bg-surface-container mb-4 neo-shadow group-hover:scale-105 transition-transform flex items-center justify-center">
+                                                    {ast.photo_url && !failedPhotoIds[ast.id] ? (
+                                                        <img
+                                                            src={ast.photo_url}
+                                                            alt={`Foto ${ast.name}`}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            onError={() =>
+                                                                setFailedPhotoIds((prev) => ({
+                                                                    ...prev,
+                                                                    [ast.id]: true,
+                                                                }))
+                                                            }
+                                                            className="w-full h-full object-cover object-[center_35%]"
+                                                        />
+                                                    ) : (
+                                                        <span className="font-headline font-black text-3xl text-on-surface uppercase">
+                                                            {ast.identity_number || ast.name.charAt(0)}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <h3 className="font-headline font-black text-lg text-on-surface leading-tight">
                                                     {ast.name}

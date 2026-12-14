@@ -32,6 +32,9 @@ export default defineConfig({
         emptyOutDir: false,
     },
     server: {
+        hmr: {
+            host: process.env.VITE_HMR_HOST || 'localhost',
+        },
         watch: {
             ignored: [
                 '**/.agents/**',

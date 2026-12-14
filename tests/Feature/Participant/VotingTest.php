@@ -85,3 +85,27 @@ test('participant cannot submit votes when voting period is closed', function ()
         'voter_id' => $this->participant->id,
     ]);
 });
+
+test('participant voting page resolves assistant photos by code case-insensitively', function () {
+    User::factory()->assistant()->create([
+        'name' => 'Alpha Assistant',
+        'identity_number' => 'ash',
+    ]);
+
+    User::factory()->assistant()->create([
+        'name' => 'Zeta Assistant',
+        'identity_number' => 'ZZZ-NONE',
+    ]);
+
+    $response = $this->actingAs($this->participant)->get(route('participant.voting'));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page
+        ->component('Participant/Voting')
+        ->has('assistants', 3)
+        ->where('assistants.0.identity_number', 'ash')
+        ->where('assistants.0.photo_url', asset('FOTO%20ASISTEN/ASH.JPG'))
+        ->where('assistants.2.identity_number', 'ZZZ-NONE')
+        ->where('assistants.2.photo_url', null)
+    );
+});
