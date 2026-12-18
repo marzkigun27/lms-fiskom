@@ -85,7 +85,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::createUsersUsing(CreateNewUser::class);
 
         Fortify::authenticateUsing(function (Request $request) {
-            $user = User::where('identity_number', $request->identity_number)->first();
+            $user = User::query()
+                ->whereRaw('LOWER(identity_number) = ?', [Str::lower((string) $request->identity_number)])
+                ->first();
 
             if ($user &&
                 Hash::check($request->password, $user->password)) {

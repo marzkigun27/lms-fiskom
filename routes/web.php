@@ -15,6 +15,7 @@ use App\Http\Controllers\Participant\ProfileController;
 use App\Http\Controllers\Participant\VotingController;
 use App\Http\Controllers\Participant\WorkspaceController;
 use App\Http\Controllers\Teams\TeamInvitationController;
+use App\Http\Controllers\VotingResultsController;
 use App\Http\Middleware\EnsureActiveAssistant;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +76,10 @@ Route::middleware(['auth'])->group(function (): void {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
 
+    Route::get('voting/results', [VotingResultsController::class, 'index'])
+        ->middleware('role:assistant,participant')
+        ->name('voting.results');
+
     Route::prefix('praktikan')->name('participant.')->middleware('role:participant')->group(function (): void {
         Route::get('/', [App\Http\Controllers\Participant\DashboardController::class, 'index'])->name('dashboard');
         Route::get('praktikum', [WorkspaceController::class, 'index'])->name('workspace');
@@ -102,6 +107,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('global-control/prelab/{period}/toggle', [GlobalControlController::class, 'togglePrelabStatus'])->name('global_control.prelab.toggle');
         Route::post('global-control/registration', [GlobalControlController::class, 'updateRegistration'])->name('global_control.registration.update');
         Route::post('global-control/voting/period', [GlobalControlController::class, 'updateVotingPeriod'])->name('global_control.voting.period.update');
+        Route::post('global-control/voting/publish', [GlobalControlController::class, 'toggleVotingResultsPublication'])->name('global_control.voting.publish');
         Route::post('global-control/voting/categories', [GlobalControlController::class, 'storeVotingCategory'])->name('global_control.voting.categories.store');
         Route::put('global-control/voting/categories/{category}', [GlobalControlController::class, 'updateVotingCategory'])->name('global_control.voting.categories.update');
         Route::delete('global-control/voting/categories/{category}', [GlobalControlController::class, 'destroyVotingCategory'])->name('global_control.voting.categories.destroy');

@@ -1,4 +1,5 @@
 import { Head, Link } from "@inertiajs/react";
+import { results as votingResultsRoute } from "@/routes/voting";
 
 interface ParticipantProfile {
     name: string;
@@ -68,6 +69,17 @@ interface AnnouncementItem {
     created_at: string;
 }
 
+interface VotingResultsBanner {
+    is_published: boolean;
+    period_id: number;
+    title: string;
+    semester_name: string;
+    closes_at_formatted: string;
+    published_at_formatted: string | null;
+    categories_count: number;
+    total_voters: number;
+}
+
 interface ParticipantDashboardProps {
     profile?: ParticipantProfile;
     currentSession?: CurrentSession | null;
@@ -76,6 +88,7 @@ interface ParticipantDashboardProps {
     upcomingSchedules?: UpcomingScheduleItem[];
     upcomingPrelabs?: UpcomingPrelabItem[];
     announcements?: AnnouncementItem[];
+    votingResults?: VotingResultsBanner | null;
 }
 
 const MODULE_ICONS = ['speed', 'waves', 'bolt', 'terminal', 'developer_board', 'memory', 'devices', 'science'];
@@ -100,6 +113,7 @@ export default function ParticipantDashboard({
     upcomingSchedules = [],
     upcomingPrelabs = [],
     announcements = [],
+    votingResults = null,
 }: ParticipantDashboardProps) {
     const firstName = profile?.name?.split(" ")[0] ?? "Praktikan";
 
@@ -108,6 +122,49 @@ export default function ParticipantDashboard({
             <Head title="Dashboard Praktikan" />
             <div className="flex-1 min-h-0 h-full overflow-y-auto p-6 bg-surface dark:bg-surface">
                 <div className="max-w-6xl mx-auto space-y-6 pb-12">
+                    {/* ── VOTING RESULTS SPOTLIGHT BANNER ── */}
+                    {votingResults?.is_published && (
+                        <section
+                            aria-label="Voting Results Spotlight"
+                            className="relative overflow-hidden rounded-2xl border-[3px] border-primary bg-gradient-to-br from-[#19092b] via-[#38124a] to-[#12263a] p-6 md:p-8 text-white neo-shadow-lg"
+                        >
+                            {/* Decorative kinetic accents */}
+                            <div className="pointer-events-none absolute -top-12 -right-8 h-44 w-44 rounded-full border-4 border-white/15 bg-[#ff85b3]/20" />
+                            <div className="pointer-events-none absolute -bottom-8 left-1/2 h-28 w-28 -translate-x-1/2 rotate-12 border-4 border-white/10 bg-tertiary-fixed/20" />
+
+                            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                                <div className="space-y-3 max-w-2xl">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-[#ffe156] px-3 py-1 font-label text-xs font-black uppercase tracking-wider text-black">
+                                            <span className="material-symbols-outlined text-sm">celebration</span>
+                                            Official Results Wrapped
+                                        </span>
+                                        <span className="rounded-full border-2 border-white/25 bg-white/10 px-3 py-1 font-label text-xs font-bold text-white">
+                                            {votingResults.title}
+                                        </span>
+                                    </div>
+
+                                    <h2 className="font-headline text-3xl md:text-4xl font-black uppercase tracking-tight text-white">
+                                        THE VOTES ARE IN! 🎉
+                                    </h2>
+                                    <p className="font-body text-sm md:text-base text-white/90 leading-relaxed">
+                                        The wait is over. Your voices have been heard! Discover who&apos;s taking the spotlight in every category. Let&apos;s reveal the winners!
+                                    </p>
+                                </div>
+
+                                <div className="shrink-0">
+                                    <Link
+                                        href={votingResultsRoute.url()}
+                                        className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-tertiary-fixed px-7 py-4 font-headline text-base md:text-lg font-black uppercase tracking-wide text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+                                    >
+                                        <span>Reveal the Results</span>
+                                        <span aria-hidden="true">→</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
                     {/* ── ROW 1: Welcome + Performance ── */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         {/* Welcome Card (spans 2 cols) */}

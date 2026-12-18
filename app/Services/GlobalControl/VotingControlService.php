@@ -25,8 +25,8 @@ class VotingControlService
         if (! $period) {
             $now = Carbon::now();
             $period = VotePeriod::create([
-                'semester_id' => $semester?->id ?? 1,
-                'title' => 'Pemilihan Asisten Terbaik '.($semester?->name ?? 'Semester Aktif'),
+                'semester_id' => $semester !== null ? $semester->id : 1,
+                'title' => 'Pemilihan Asisten Terbaik '.($semester !== null ? $semester->name : 'Semester Aktif'),
                 'opens_at' => $now->copy()->addDays(1)->setTime(9, 0, 0),
                 'closes_at' => $now->copy()->addDays(7)->setTime(23, 59, 0),
                 'status' => 'draft',
@@ -57,6 +57,8 @@ class VotingControlService
 
     /**
      * Get voting state for the assistant control panel.
+     *
+     * @return array<string, mixed>
      */
     public function getVotingState(int $userId): array
     {
@@ -91,6 +93,10 @@ class VotingControlService
                 'status' => $period->status,
                 'computed_status' => $period->computed_status,
                 'status_label' => $period->status_label,
+                'is_closed' => $period->isClosed(),
+                'results_published_at' => $period->results_published_at?->toIso8601String(),
+                'results_published_at_formatted' => $period->results_published_at?->translatedFormat('d M Y H:i'),
+                'are_results_published' => $period->areResultsPublished(),
             ],
             'categories' => $categories,
             'total_voters' => $totalVoters,
@@ -121,23 +127,71 @@ class VotingControlService
             'opens_at' => $period->opens_at->toDateTimeString(),
             'closes_at' => $period->closes_at->toDateTimeString(),
             'status' => $period->status,
+            'results_published_at' => $period->results_published_at?->toDateTimeString(),
         ];
 
-        $period->update([
+        $period->fill([
             'title' => $title,
             'opens_at' => $opensAt,
             'closes_at' => $closesAt,
             'status' => $status,
         ]);
 
+        if (! $period->isClosed()) {
+            $period->results_published_at = null;
+            $period->results_published_by = null;
+        }
+
+        $period->save();
+
         $newValues = [
             'title' => $period->title,
             'opens_at' => $period->opens_at->toDateTimeString(),
             'closes_at' => $period->closes_at->toDateTimeString(),
             'status' => $period->status,
+            'results_published_at' => $period->results_published_at?->toDateTimeString(),
         ];
 
         AuditLog::record('voting.period_updated', $period, $oldValues, $newValues, $userId);
+
+        return $period;
+    }
+
+    /**
+     * Publish or unpublish voting results for a closed period.
+     */
+    public function setResultsPublication(int $periodId, bool $publish, int $userId): VotePeriod
+    {
+        $period = VotePeriod::findOrFail($periodId);
+
+        if ($publish && ! $period->isClosed()) {
+            throw ValidationException::withMessages([
+                'voting_results' => 'Hasil voting hanya dapat dipublikasikan setelah periode voting ditutup.',
+            ]);
+        }
+
+        $oldValues = [
+            'results_published_at' => $period->results_published_at?->toDateTimeString(),
+            'results_published_by' => $period->results_published_by,
+        ];
+
+        $period->update([
+            'results_published_at' => $publish ? Carbon::now() : null,
+            'results_published_by' => $publish ? $userId : null,
+        ]);
+
+        $newValues = [
+            'results_published_at' => $period->results_published_at?->toDateTimeString(),
+            'results_published_by' => $period->results_published_by,
+        ];
+
+        AuditLog::record(
+            $publish ? 'voting.results_published' : 'voting.results_unpublished',
+            $period,
+            $oldValues,
+            $newValues,
+            $userId
+        );
 
         return $period;
     }
@@ -194,6 +248,8 @@ class VotingControlService
 
     /**
      * Delete or safely deactivate a category.
+     *
+     * @return array{action: string, message: string}
      */
     public function deleteCategory(int $categoryId, int $userId): array
     {

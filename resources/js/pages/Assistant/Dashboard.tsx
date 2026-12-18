@@ -1,4 +1,5 @@
 import { Head, Link } from "@inertiajs/react";
+import { results as votingResultsRoute } from "@/routes/voting";
 
 interface AssistantInfo {
     name: string;
@@ -62,6 +63,17 @@ interface AnnouncementItem {
     created_at: string;
 }
 
+interface VotingResultsBanner {
+    is_published: boolean;
+    period_id: number;
+    title: string;
+    semester_name: string;
+    closes_at_formatted: string;
+    published_at_formatted: string | null;
+    categories_count: number;
+    total_voters: number;
+}
+
 interface AssistantDashboardProps {
     assistant?: AssistantInfo;
     semester?: SemesterInfo;
@@ -70,6 +82,7 @@ interface AssistantDashboardProps {
     pendingGrading?: PendingGradingItem[];
     schedules?: ScheduleItem[];
     announcements?: AnnouncementItem[];
+    votingResults?: VotingResultsBanner | null;
 }
 
 export default function AssistantDashboard({
@@ -85,6 +98,7 @@ export default function AssistantDashboard({
     pendingGrading = [],
     schedules = [],
     announcements = [],
+    votingResults = null,
 }: AssistantDashboardProps) {
     const firstName = assistant?.name?.split(" ")[0] ?? "Asisten";
 
@@ -121,6 +135,49 @@ export default function AssistantDashboard({
                         </div>
                     </div>
                 </header>
+
+                {/* Voting Results Published Announcement Banner */}
+                {votingResults?.is_published && (
+                    <section
+                        aria-label="Pengumuman Hasil Voting"
+                        className="relative overflow-hidden rounded-2xl border-4 border-primary bg-gradient-to-r from-[#1a0c10] via-[#3a1523] to-[#13293d] p-6 md:p-8 text-white neo-shadow-lg"
+                    >
+                        <div className="pointer-events-none absolute -top-12 -right-10 h-44 w-44 rounded-full border-4 border-white/15 bg-tertiary-fixed/15" />
+                        <div className="pointer-events-none absolute -bottom-10 right-36 h-24 w-24 rotate-12 border-4 border-white/15 bg-primary-container/20" />
+
+                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div className="space-y-3 max-w-2xl">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-tertiary-fixed px-3 py-1 font-label text-xs font-black uppercase tracking-wider text-black">
+                                        <span className="material-symbols-outlined text-sm">emoji_events</span>
+                                        Hasil Voting Tersedia
+                                    </span>
+                                    <span className="rounded-full border-2 border-white/30 bg-white/10 px-3 py-1 font-label text-xs font-bold text-white">
+                                        {votingResults.categories_count} Kategori • {votingResults.total_voters} Pemilih
+                                    </span>
+                                </div>
+
+                                <h2 className="font-headline text-2xl md:text-3xl font-black tracking-tight text-white">
+                                    Hasil Akhir Voting Asisten Telah Dipublikasikan! 🏆
+                                </h2>
+                                <p className="font-body text-sm md:text-base text-white/85 leading-relaxed">
+                                    Rekapitulasi resmi untuk <span className="font-bold text-tertiary-fixed">{votingResults.title}</span> sudah siap ditampilkan. Jelajahi pemenang dan leaderboard lengkap setiap kategori melalui pengalaman interaktif.
+                                </p>
+                            </div>
+
+                            <div className="shrink-0">
+                                <Link
+                                    href={votingResultsRoute.url()}
+                                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-tertiary-fixed px-6 py-3.5 font-headline text-sm md:text-base font-black uppercase tracking-wide text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
+                                >
+                                    <span className="material-symbols-outlined text-xl">auto_awesome</span>
+                                    Lihat Hasil Voting
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            </div>
+                        </div>
+                    </section>
+                )}
 
                 {/* Active Practicum Banner Alert (if a session is live) */}
                 {activeSession && (

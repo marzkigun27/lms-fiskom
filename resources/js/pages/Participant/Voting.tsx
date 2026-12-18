@@ -1,5 +1,6 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
+import { results as votingResultsRoute } from '@/routes/voting';
 
 interface CategoryItem {
     id: number;
@@ -25,6 +26,7 @@ interface Props {
         opens_at_formatted: string;
         closes_at_formatted: string;
         is_ongoing: boolean;
+        are_results_published?: boolean;
         computed_status: 'not_started' | 'ongoing' | 'closed';
         status_label: string;
     };
@@ -211,18 +213,29 @@ export default function ParticipantVoting({ period, categories, assistants, my_v
 
                 {/* Status Alert if closed / not started */}
                 {!period.is_ongoing && (
-                    <div className="max-w-7xl mx-auto mb-6 bg-amber-100 border-[3px] border-amber-800 text-amber-950 p-5 rounded-2xl neo-shadow flex items-start gap-4">
-                        <span className="material-symbols-outlined text-3xl text-amber-800">info</span>
-                        <div>
-                            <h3 className="font-headline font-black text-lg uppercase">
-                                Voting Saat Ini Sedang {period.status_label}
-                            </h3>
-                            <p className="text-sm font-medium mt-1">
-                                {period.computed_status === 'not_started'
-                                    ? `Periode voting akan dibuka pada ${period.opens_at_formatted} s/d ${period.closes_at_formatted}.`
-                                    : `Periode voting telah ditutup pada ${period.closes_at_formatted}. Anda tidak dapat mengirimkan suara baru.`}
-                            </p>
+                    <div className="max-w-7xl mx-auto mb-6 bg-amber-100 border-[3px] border-amber-800 text-amber-950 p-5 rounded-2xl neo-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-start gap-4">
+                            <span className="material-symbols-outlined text-3xl text-amber-800">info</span>
+                            <div>
+                                <h3 className="font-headline font-black text-lg uppercase">
+                                    Voting Saat Ini Sedang {period.status_label}
+                                </h3>
+                                <p className="text-sm font-medium mt-1">
+                                    {period.computed_status === 'not_started'
+                                        ? `Periode voting akan dibuka pada ${period.opens_at_formatted} s/d ${period.closes_at_formatted}.`
+                                        : `Periode voting telah ditutup pada ${period.closes_at_formatted}. Anda tidak dapat mengirimkan suara baru.`}
+                                </p>
+                            </div>
                         </div>
+                        {period.are_results_published && (
+                            <Link
+                                href={votingResultsRoute.url()}
+                                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-tertiary-fixed px-5 py-2.5 font-headline text-sm font-black uppercase text-black neo-shadow-sm hover:-translate-y-0.5 transition-all"
+                            >
+                                <span>Reveal the Results</span>
+                                <span aria-hidden="true">→</span>
+                            </Link>
+                        )}
                     </div>
                 )}
 

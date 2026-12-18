@@ -199,4 +199,27 @@ class GlobalControlController extends Controller
 
         return redirect()->back()->with('success', $result['message']);
     }
+
+    public function toggleVotingResultsPublication(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'period_id' => ['required', 'exists:vote_periods,id'],
+            'publish' => ['required', 'boolean'],
+        ]);
+
+        $publish = (bool) $validated['publish'];
+
+        $this->votingControlService->setResultsPublication(
+            (int) $validated['period_id'],
+            $publish,
+            (int) $request->user()->id
+        );
+
+        return redirect()->back()->with(
+            'success',
+            $publish
+                ? 'Hasil voting berhasil dipublikasikan ke dashboard asisten dan praktikan.'
+                : 'Publikasi hasil voting telah ditarik kembali.'
+        );
+    }
 }

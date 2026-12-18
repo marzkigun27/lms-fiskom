@@ -13,6 +13,7 @@ use App\Models\PreliminaryTaskPeriod;
 use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\WeeklySchedule;
+use App\Services\GlobalControl\VotingResultsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,10 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private VotingResultsService $votingResultsService
+    ) {}
+
     /**
      * Display the participant dashboard.
      */
@@ -271,6 +276,7 @@ class DashboardController extends Controller
             'upcomingSchedules' => $upcomingSchedules,
             'upcomingPrelabs' => $upcomingPrelabs,
             'announcements' => $announcements,
+            'votingResults' => $this->votingResultsService->getDashboardAnnouncement($semesterId),
         ]);
     }
 

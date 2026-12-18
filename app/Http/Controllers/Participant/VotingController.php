@@ -63,6 +63,7 @@ class VotingController extends Controller
                 'opens_at_formatted' => $period->opens_at->translatedFormat('d M Y H:i'),
                 'closes_at_formatted' => $period->closes_at->translatedFormat('d M Y H:i'),
                 'is_ongoing' => $period->isOngoing(),
+                'are_results_published' => $period->areResultsPublished(),
                 'computed_status' => $period->computed_status,
                 'status_label' => $period->status_label,
             ],

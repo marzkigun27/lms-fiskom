@@ -1,5 +1,7 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
+import { publish as publishVotingResults } from '@/routes/assistant/global_control/voting';
+import { results as votingResultsRoute } from '@/routes/voting';
 
 interface PrelabModule {
     id: number;
@@ -65,6 +67,10 @@ interface VotingState {
         status: 'draft' | 'active' | 'closed';
         computed_status: 'not_started' | 'ongoing' | 'closed';
         status_label: string;
+        is_closed?: boolean;
+        results_published_at?: string | null;
+        results_published_at_formatted?: string | null;
+        are_results_published?: boolean;
     };
     categories: VoteCategory[];
     total_voters: number;
@@ -329,6 +335,25 @@ export default function GlobalControlIndex({ prelab, registration, voting, audit
             variant: 'danger',
             onConfirm: () => {
                 router.delete(`/asisten/global-control/voting/categories/${cat.id}`);
+                setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+            },
+        });
+    };
+
+    const handleToggleResultsPublication = () => {
+        const nextPublish = !voting.period.are_results_published;
+        setConfirmModal({
+            isOpen: true,
+            title: nextPublish ? 'Publikasikan Hasil Voting?' : 'Tarik Publikasi Hasil Voting?',
+            message: nextPublish
+                ? 'Banner pengumuman dan halaman interaktif Voting Results akan langsung tampil di dashboard Asisten dan Praktikan.'
+                : 'Banner pengumuman dan akses halaman hasil voting akan disembunyikan kembali dari dashboard.',
+            variant: nextPublish ? 'warning' : 'danger',
+            onConfirm: () => {
+                router.post(publishVotingResults.url(), {
+                    period_id: voting.period.id,
+                    publish: nextPublish,
+                });
                 setConfirmModal((prev) => ({ ...prev, isOpen: false }));
             },
         });
@@ -834,6 +859,60 @@ export default function GlobalControlIndex({ prelab, registration, voting, audit
                                 <span className="text-xs font-mono font-semibold text-outline">
                                     Status DB: {voting.period.status}
                                 </span>
+                            </div>
+                        </div>
+
+                        {/* Voting Results Publication Control */}
+                        <div className="bg-surface border-[3px] border-black rounded-2xl p-5 neo-shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-label font-bold text-xs uppercase text-outline">
+                                        Publikasi Hasil Akhir (Wrapped Experience)
+                                    </span>
+                                    <span
+                                        className={`px-2.5 py-0.5 text-[11px] font-headline font-black uppercase rounded-full border-2 border-black ${
+                                            voting.period.are_results_published
+                                                ? 'bg-emerald-300 text-black'
+                                                : 'bg-gray-200 text-gray-800'
+                                        }`}
+                                    >
+                                        {voting.period.are_results_published ? 'Dipublikasikan' : 'Belum Dipublikasikan'}
+                                    </span>
+                                </div>
+                                <p className="font-body text-xs text-outline font-medium">
+                                    {voting.period.are_results_published
+                                        ? `Dipublikasikan pada ${voting.period.results_published_at_formatted ?? '-'}. Banner hasil voting aktif di dashboard Asisten & Praktikan.`
+                                        : voting.period.computed_status === 'closed'
+                                          ? 'Periode voting telah ditutup. Anda kini dapat memublikasikan hasil voting ke seluruh pengguna.'
+                                          : 'Tutup periode voting terlebih dahulu sebelum memublikasikan halaman hasil voting.'}
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3 shrink-0">
+                                {voting.period.are_results_published && (
+                                    <Link
+                                        href={votingResultsRoute.url()}
+                                        className="bg-secondary-fixed text-black font-label font-black text-xs uppercase px-4 py-2.5 rounded-xl border-[3px] border-black neo-shadow-sm hover:-translate-y-0.5 transition-all inline-flex items-center gap-1.5"
+                                    >
+                                        <span className="material-symbols-outlined text-base">auto_awesome</span>
+                                        Lihat Hasil Wrapped
+                                    </Link>
+                                )}
+                                <button
+                                    type="button"
+                                    disabled={voting.period.computed_status !== 'closed' && !voting.period.are_results_published}
+                                    onClick={handleToggleResultsPublication}
+                                    className={`px-5 py-2.5 font-label font-black text-xs uppercase rounded-xl border-[3px] border-black neo-shadow-sm transition-all inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+                                        voting.period.are_results_published
+                                            ? 'bg-rose-400 text-black hover:-translate-y-0.5'
+                                            : 'bg-tertiary-fixed text-black hover:-translate-y-0.5'
+                                    }`}
+                                >
+                                    <span className="material-symbols-outlined text-base">
+                                        {voting.period.are_results_published ? 'visibility_off' : 'campaign'}
+                                    </span>
+                                    {voting.period.are_results_published ? 'Tarik Publikasi' : 'Publikasikan Hasil'}
+                                </button>
                             </div>
                         </div>
 

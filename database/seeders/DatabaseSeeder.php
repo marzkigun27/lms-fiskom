@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             Role::findOrCreate($role, 'web');
         }
 
+        $this->user('bot@physpracticum.test', 'BOT', 'BOT', 'assistant', 'admin1234567');
         $assistantLead = $this->user('admin@physpracticum.test', 'Assistant Lead', 'AST-002', 'assistant');
         $assistant = $this->user('assistant@physpracticum.test', 'Assistant User', 'AST-001', 'assistant');
         $participant1 = $this->user('participant1@physpracticum.test', 'Elena Carter', 'PAR-001');
@@ -127,11 +128,18 @@ class DatabaseSeeder extends Seeder
         );
     }
 
-    private function user(string $email, string $name, string $identityNumber, string $type = 'participant'): User
+    private function user(string $email, string $name, string $identityNumber, string $type = 'participant', string $password = 'password'): User
     {
         $user = User::firstOrCreate(
-            ['email' => $email],
-            ['name' => $name, 'identity_number' => $identityNumber, 'password' => Hash::make('password'), 'user_type' => $type, 'status' => 'active', 'email_verified_at' => now()]
+            ['identity_number' => $identityNumber],
+            [
+                'email' => $email,
+                'name' => $name,
+                'password' => Hash::make($password),
+                'user_type' => $type,
+                'status' => 'active',
+                'email_verified_at' => now(),
+            ]
         );
         $user->forceFill(['user_type' => $type, 'status' => 'active'])->save();
         $user->syncRoles([$type]);

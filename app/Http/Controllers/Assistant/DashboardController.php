@@ -8,6 +8,7 @@ use App\Models\PracticumSession;
 use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\WeeklySchedule;
+use App\Services\GlobalControl\VotingResultsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -15,6 +16,10 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private VotingResultsService $votingResultsService
+    ) {}
+
     /**
      * Display the assistant dashboard.
      */
@@ -183,6 +188,7 @@ class DashboardController extends Controller
             'pendingGrading' => $pendingGrading,
             'schedules' => $schedules,
             'announcements' => $announcements,
+            'votingResults' => $this->votingResultsService->getDashboardAnnouncement($semesterId),
         ]);
     }
 }
